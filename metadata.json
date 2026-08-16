@@ -1,0 +1,6 @@
+{
+  "name": "AURA Women's Fashion & Lifestyle",
+  "description": "A modern luxury e-commerce boutique for women featuring apparel, footwear, and accessories with real-time inventory tracking, AI personal styling, Google authentication, secure checkout gateways, and persistent order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
