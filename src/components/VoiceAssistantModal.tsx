@@ -21,7 +21,7 @@ interface OpenRouterMessage {
 }
 
 export const VoiceAssistantModal: React.FC = () => {
-    const { isVoiceAssistantOpen, setIsVoiceAssistantOpen, applyFiltersFromAI, filteredProducts, products, addToCart, setActiveView, setSelectedProduct, setIsCartOpen } = useStore();
+    const { isVoiceAssistantOpen, setIsVoiceAssistantOpen, applyFiltersFromAI, filteredProducts, products, addToCart, activeView, setActiveView, selectedProduct, setSelectedProduct, setIsCartOpen, setSelectedVariantData } = useStore();
 
     const [statusText, setStatusText] = useState("Initializing...");
     const [isConnected, setIsConnected] = useState(false);
@@ -142,7 +142,7 @@ export const VoiceAssistantModal: React.FC = () => {
             recognitionRef.current = recognition;
 
             const startMic = () => {
-                if (!recognitionRef.current || !isConnected) return;
+                if (!recognitionRef.current) return;
                 try {
                     recognitionRef.current.start();
                 } catch (e) {
@@ -150,7 +150,7 @@ export const VoiceAssistantModal: React.FC = () => {
                     restartPendingRef.current = true;
                     try { recognitionRef.current.abort(); } catch (err) { }
                     setTimeout(() => {
-                        if (isConnected && recognitionRef.current) {
+                        if (recognitionRef.current) {
                             try { recognitionRef.current.start(); } catch (err) { }
                         }
                     }, 400);
@@ -171,13 +171,20 @@ Follow this EXACT conversational flow:
 4. Once they answer, you must call the 'apply_filters' function with their preferences.
 5. If the filter count > 0, say: "I've applied those filters and found some stunning pieces for you! Would you like to view details of any item, or add one to your cart?"
 6. If they ask to view or see a specific item, use 'view_product'.
-7. IMPORTANT: If they ask to add a specific item to the cart, you MUST first ask them what size they want. If it is apparel, ask for (XS, S, M, L, XL, or Free Size). If it is footwear, ask for (EU 36, 37, 38, 39, 40, or 41). Only call 'add_to_cart' AFTER they confirm the size.
+7. IMPORTANT: If they ask to add a specific item to the cart, you MUST first ask them what size and color they want. Do NOT list out all the available sizes or colors out loud unless the user explicitly asks you to. Just ask "What size and color would you prefer?". Only call 'add_to_cart' AFTER they confirm both.
 8. AFTER successfully adding to the cart, ALWAYS ask: "I've added that to your cart. Would you like to checkout now, or do you want to see more suggestions?"
 9. If they say they want to checkout, buy, or complete the order, call 'proceed_to_checkout'.
 
 Keep your responses short, conversational, and use a mix of English and slight Hindi (Hinglish) where appropriate. Be polite and fashionable.`
                 }
             ];
+
+            if (activeView === 'product-detail' && selectedProduct) {
+                messageHistory.current.push({
+                    role: 'system',
+                    content: `CONTEXT: The user is currently viewing the product "${selectedProduct.name}". Available Colors: ${selectedProduct.colors.map((c: any) => c.name).join(', ')}. Available Sizes: ${selectedProduct.sizes.join(', ')}.`
+                });
+            }
 
             setIsConnected(true);
 
@@ -224,9 +231,7 @@ Keep your responses short, conversational, and use a mix of English and slight H
 
                 setStatusText("Starting microphone..."); // Reset UI to a transitional state
 
-                if (isConnected) {
-                    startMic();
-                }
+                startMic();
                 resolve();
             };
 
@@ -312,7 +317,8 @@ Keep your responses short, conversational, and use a mix of English and slight H
                     parameters: {
                         type: "object",
                         properties: {
-                            itemName: { type: "string", description: "The name of the product to view." }
+                            itemName: { type: "string", description: "The name of the product to view." },
+                            color: { type: "string", description: "The specific color of the item the user wants to view, if mentioned." }
                         },
                         required: ["itemName"]
                     }
@@ -412,9 +418,15 @@ Keep your responses short, conversational, and use a mix of English and slight H
                     } else if (toolCall.function.name === 'view_product') {
                         const product = findProduct(args.itemName);
                         if (product) {
+                            if (args.color) {
+                                const foundColor = product.colors.find(c => c.name.toLowerCase().includes(args.color.toLowerCase()) || args.color.toLowerCase().includes(c.name.toLowerCase()));
+                                setSelectedVariantData(foundColor ? { color: foundColor.name } : null);
+                            } else {
+                                setSelectedVariantData(null);
+                            }
                             setSelectedProduct(product);
                             setActiveView('product-detail');
-                            result = `Successfully opened details page for ${product.name}.`;
+                            result = `Successfully opened details page for ${product.name}. Available colors: ${product.colors.map(c => c.name).join(', ')}. Available sizes: ${product.sizes.join(', ')}. Remember: DO NOT read out all these sizes or colors to the user unless they ask. Just ask them which color and size they would like to add.`;
                         } else {
                             result = `Failed. Could not find a product matching "${args.itemName}".`;
                         }
@@ -468,61 +480,46 @@ Keep your responses short, conversational, and use a mix of English and slight H
     if (!isVoiceAssistantOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-end sm:justify-center p-4 pointer-events-none">
-            <div className="bg-[#1A1A1A] w-full sm:w-[400px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden pointer-events-auto transform transition-transform duration-300 translate-y-0 relative border border-white/10">
-                {/* Header */}
-                <div className="px-6 py-4 flex items-center justify-between border-b border-white/5">
-                    <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></div>
-                        <h3 className="text-white font-serif tracking-wide text-sm">AURA Voice Assistant</h3>
-                    </div>
-                    <button
-                        onClick={() => setIsVoiceAssistantOpen(false)}
-                        className="text-neutral-400 hover:text-white transition-colors"
-                    >
-                        <X size={20} />
-                    </button>
+        <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end pointer-events-none gap-3">
+            
+            {/* Status Bubble */}
+            {statusText && statusText !== "Session Ended." && (
+                <div className="bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl border border-neutral-100 pointer-events-auto max-w-[250px] animate-fade-in-up">
+                    <p className="text-[13px] text-neutral-800 font-serif leading-relaxed text-center">{statusText}</p>
                 </div>
+            )}
 
-                {/* Visualizer & Status */}
-                <div className="p-10 flex flex-col items-center justify-center bg-white">
-                    <div className="relative w-24 h-24 flex items-center justify-center mb-6">
-                        {/* Visualizer Ring */}
-                        <div
-                            className={`absolute inset-0 rounded-full border border-[#D4AF37] ${isMicOn ? 'opacity-20 animate-ping' : 'opacity-0'}`}
-                            style={{
-                                transform: `scale(${1 + (volumeLevel / 256) * 0.5})`,
-                                transition: 'transform 0.1s ease-out'
-                            }}
-                        />
+            {/* Avatar & Controls */}
+            <div className="relative group pointer-events-auto">
+                {/* Glowing ring based on mic level or processing */}
+                <div 
+                    className={`absolute inset-0 rounded-full border-[3px] border-[#D4AF37] transition-all duration-300 ${isMicOn ? 'opacity-60 animate-ping' : isProcessing ? 'opacity-100 animate-spin border-t-transparent' : 'opacity-0'}`}
+                    style={{
+                        transform: isMicOn ? `scale(${1 + (volumeLevel / 256) * 0.4})` : 'scale(1.15)',
+                        zIndex: -1
+                    }}
+                />
 
-                        {/* Main Mic Button */}
-                        <button
-                            onClick={toggleMic}
-                            className={`relative z-10 w-16 h-16 rounded-full flex items-center justify-center transition-colors duration-300 shadow-sm hover:scale-105 active:scale-95
-                            ${isProcessing ? 'bg-neutral-800' : isMicOn ? 'bg-[#1A1A1A]' : 'bg-neutral-200'}`}
-                        >
-                            {isProcessing ? (
-                                <Loader2 className="text-white animate-spin" size={24} />
-                            ) : isMicOn ? (
-                                <Mic className="text-white" size={24} />
-                            ) : (
-                                <MicOff className="text-neutral-500" size={24} />
-                            )}
-                        </button>
+                {/* Main Avatar */}
+                <button
+                    onClick={toggleMic}
+                    className="w-24 h-24 rounded-full overflow-hidden border-[4px] border-white shadow-2xl relative transition-transform duration-300 hover:scale-[1.03] active:scale-95"
+                >
+                    <img src="/ai_assistant.jpg" alt="AI Assistant" className="w-full h-full object-cover object-[center_top]" />
+                    
+                    {/* Mic icon overlay */}
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200">
+                        {isMicOn ? <Mic className="text-white drop-shadow-md" size={28} /> : <MicOff className="text-white drop-shadow-md" size={28} />}
                     </div>
+                </button>
 
-                    <div className="text-center">
-                        <p className="text-neutral-400 text-xs font-medium uppercase tracking-widest mb-1">Status</p>
-                        <p className="text-neutral-900 font-serif text-lg">{statusText}</p>
-                    </div>
-                </div>
-
-                {/* Footer Info */}
-                <div className="bg-neutral-50 px-6 py-3 border-t border-neutral-100 flex justify-between items-center text-xs text-neutral-500">
-                    <span>Powered by OpenRouter</span>
-                    <span>Currently showing <strong className="text-neutral-900">{filteredProducts.length}</strong> items</span>
-                </div>
+                {/* Close Button */}
+                <button
+                    onClick={() => setIsVoiceAssistantOpen(false)}
+                    className="absolute -top-1 -right-1 bg-neutral-900 text-white p-2 rounded-full shadow-lg hover:bg-neutral-800 transition-colors z-10"
+                >
+                    <X size={14} />
+                </button>
             </div>
         </div>
     );

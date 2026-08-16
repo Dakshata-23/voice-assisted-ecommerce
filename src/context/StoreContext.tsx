@@ -33,6 +33,7 @@ interface StoreContextType {
   aiRecommendation: AIStylistRecommendation | null;
   isLoadingAI: boolean;
   appliedPromoCode: { code: string; discountPercent?: number; discountAmount?: number } | null;
+  selectedVariantData: { color?: string; size?: string } | null;
   
   // Actions
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
@@ -46,6 +47,7 @@ interface StoreContextType {
   setIsVoiceAssistantOpen: (open: boolean) => void;
   setIsMobileMenuOpen: (open: boolean) => void;
   setCurrentOrder: (order: Order | null) => void;
+  setSelectedVariantData: (data: { color?: string; size?: string } | null) => void;
   
   // Cart operations
   addToCart: (product: Product, selectedColor: string, selectedSize: string, quantity?: number) => boolean;
@@ -229,6 +231,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [appliedPromoCode, setAppliedPromoCode] = useState<{ code: string; discountPercent?: number; discountAmount?: number } | null>(null);
   const [aiRecommendation, setAiRecommendation] = useState<AIStylistRecommendation | null>(null);
   const [isLoadingAI, setIsLoadingAI] = useState<boolean>(false);
+  const [selectedVariantData, setSelectedVariantData] = useState<{ color?: string; size?: string } | null>(null);
 
   // Compute filtered & sorted products catalog
   const filteredProducts = React.useMemo(() => {

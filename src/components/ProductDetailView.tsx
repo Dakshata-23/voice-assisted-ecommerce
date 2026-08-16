@@ -28,7 +28,9 @@ export const ProductDetailView: React.FC = () => {
     user,
     products,
     getAvailableStock,
-    setIsStylistModalOpen
+    setIsStylistModalOpen,
+    selectedVariantData,
+    setSelectedVariantData
   } = useStore();
 
   if (!selectedProduct) {
@@ -45,8 +47,8 @@ export const ProductDetailView: React.FC = () => {
     );
   }
 
-  const [selectedColor, setSelectedColor] = useState(selectedProduct.colors[0]?.name || '');
-  const [selectedSize, setSelectedSize] = useState(selectedProduct.sizes[0] || '');
+  const [selectedColor, setSelectedColor] = useState(selectedVariantData?.color || selectedProduct.colors[0]?.name || '');
+  const [selectedSize, setSelectedSize] = useState(selectedVariantData?.size || selectedProduct.sizes[0] || '');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -55,11 +57,12 @@ export const ProductDetailView: React.FC = () => {
   // Reset variant selections when selected product changes
   useEffect(() => {
     if (selectedProduct) {
-      setSelectedColor(selectedProduct.colors[0]?.name || '');
-      setSelectedSize(selectedProduct.sizes[0] || '');
+      setSelectedColor(selectedVariantData?.color || selectedProduct.colors[0]?.name || '');
+      setSelectedSize(selectedVariantData?.size || selectedProduct.sizes[0] || '');
       setSelectedImageIndex(0);
+      setQuantity(1);
     }
-  }, [selectedProduct?.id]);
+  }, [selectedProduct?.id, selectedVariantData]);
 
   // Derive active gallery images based on selected color
   const activeImages = (selectedProduct.colorImages && selectedColor && selectedProduct.colorImages[selectedColor]?.length)
