@@ -124,7 +124,7 @@ export const Navbar: React.FC = () => {
                     key={cat.id}
                     id={`nav-cat-${cat.id}`}
                     onClick={() => handleCategoryClick(cat.id as ProductCategory)}
-                    className={`relative py-2 transition-colors hover:text-black ${
+                    className={`relative py-2 transition-colors hover:text-black cursor-pointer ${
                       isActive ? 'text-black font-semibold' : 'text-neutral-600'
                     }`}
                   >
@@ -139,7 +139,7 @@ export const Navbar: React.FC = () => {
               <button
                 id="btn-nav-ai-stylist"
                 onClick={() => setIsStylistModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs tracking-wider px-3 py-1.5 rounded-full bg-[#EFE9DD] hover:bg-[#E5DDCB] text-[#54412B] font-semibold border border-[#DCD0BE] transition-all shadow-xs hover:shadow-sm"
+                className="flex items-center gap-1.5 text-xs tracking-wider px-3 py-1.5 rounded-full bg-[#EFE9DD] hover:bg-[#E5DDCB] text-[#54412B] font-semibold border border-[#DCD0BE] transition-all shadow-xs hover:shadow-sm cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#B87333]" />
                 <span>AI STYLIST</span>
@@ -148,7 +148,7 @@ export const Navbar: React.FC = () => {
               <button
                 id="btn-nav-voice-order"
                 onClick={() => setIsVoiceAssistantOpen(true)}
-                className="flex items-center gap-1.5 text-xs tracking-wider px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition-all shadow-xs hover:shadow-sm"
+                className="flex items-center gap-1.5 text-xs tracking-wider px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition-all shadow-xs hover:shadow-sm cursor-pointer"
               >
                 <Mic className="w-3.5 h-3.5" />
                 <span>VOICE ORDER</span>
@@ -164,7 +164,7 @@ export const Navbar: React.FC = () => {
                 setFilters(prev => ({ ...prev, category: 'all' }));
                 setActiveView('shop');
               }}
-              className="inline-block group focus:outline-none"
+              className="inline-block group focus:outline-none cursor-pointer"
             >
               <h1 className="text-3xl sm:text-4xl font-serif tracking-[0.22em] font-semibold text-[#1C1B1F] group-hover:opacity-85 transition-opacity">
                 AURA
@@ -183,7 +183,7 @@ export const Navbar: React.FC = () => {
               <button
                 id="btn-open-search"
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="p-2 text-neutral-700 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
+                className="p-2 text-neutral-700 hover:text-black transition-colors rounded-full hover:bg-neutral-100 cursor-pointer"
                 aria-label="Search collection"
                 title="Search (⌘K)"
               >
@@ -201,7 +201,7 @@ export const Navbar: React.FC = () => {
                   setActiveView('dashboard');
                 }
               }}
-              className="relative p-2 text-neutral-700 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
+              className="relative p-2 text-neutral-700 hover:text-black transition-colors rounded-full hover:bg-neutral-100 cursor-pointer"
               aria-label="Wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -218,7 +218,7 @@ export const Navbar: React.FC = () => {
                 <button
                   id="btn-user-profile-menu"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[#EFEAE1] transition-all border border-[#E0D9CC]"
+                  className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[#EFEAE1] transition-all border border-[#E0D9CC] cursor-pointer"
                   title={user.name}
                 >
                   <img
@@ -236,7 +236,7 @@ export const Navbar: React.FC = () => {
                 <button
                   id="btn-open-google-login"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#1C1B1F] text-white hover:bg-black transition-all shadow-xs"
+                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#1C1B1F] text-white hover:bg-black transition-all shadow-xs cursor-pointer"
                 >
                   <UserIcon className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign In</span>
@@ -309,7 +309,7 @@ export const Navbar: React.FC = () => {
             <button
               id="btn-open-cart-drawer"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2.5 bg-[#1C1B1F] text-white hover:bg-neutral-800 transition-colors rounded-full shadow-sm flex items-center justify-center"
+              className="relative p-2.5 bg-[#1C1B1F] text-white hover:bg-neutral-800 transition-colors rounded-full shadow-sm flex items-center justify-center cursor-pointer"
               aria-label="View shopping bag"
             >
               <ShoppingBag className="w-4.5 h-4.5" />

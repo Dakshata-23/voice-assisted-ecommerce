@@ -77,7 +77,7 @@ export const UserDashboard: React.FC = () => {
     .filter(Boolean) as typeof products;
 
   // Preferences form state
-  const [prefOccasions, setPrefOccasions] = useState<ProductOccasion[]>(user?.preferences?.favoriteOccasions || ['Cocktail & Gala', 'Daily Elegance']);
+  const [prefOccasions, setPrefOccasions] = useState<ProductOccasion[]>(user?.preferences?.favoriteOccasions || ['Party', 'Casual']);
   const [prefMaterials, setPrefMaterials] = useState<string[]>(user?.preferences?.favoriteMaterials || ['Italian Mulberry Silk', 'Virgin Wool']);
   const [prefSize, setPrefSize] = useState<string>(user?.preferences?.preferredSize || user?.preferences?.preferredSizes?.apparel || 'S');
   const [prefShoeSize, setPrefShoeSize] = useState<string>(user?.preferences?.preferredShoeSize || user?.preferences?.preferredSizes?.footwear || 'EU 38');
