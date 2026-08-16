@@ -78,6 +78,9 @@ export const Navbar: React.FC = () => {
     setFilters(prev => ({ ...prev, category: catId, subCategory: 'all' }));
     setActiveView('shop');
     setIsMobileMenuOpen(false);
+    setTimeout(() => {
+      document.getElementById('product-catalog')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
   };
 
   const handleSelectSearchResult = (prod: any) => {
