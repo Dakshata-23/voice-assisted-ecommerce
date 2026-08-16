@@ -193,8 +193,6 @@ export function parseVoiceQuery(transcript: string): VoiceQueryParams {
     params.occasion = 'Formals';
   } else if (text.match(/casual|everyday|weekend|brunch|relaxed|daily/)) {
     params.occasion = 'Casual';
-  } else if (text.match(/resort|vacation|beach|holiday|summer|travel/)) {
-    params.occasion = 'Resort & Vacation';
   }
 
   // Material mappings

@@ -4,9 +4,7 @@ export type ProductOccasion =
   | 'Traditional & Ethnic'
   | 'Casual'
   | 'Formals'
-  | 'Party'
-  | 'Resort & Vacation'
-  | 'Daily Elegance';
+  | 'Party';
 
 export interface ProductColor {
   name: string;

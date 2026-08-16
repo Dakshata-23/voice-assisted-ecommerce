@@ -32,9 +32,7 @@ export const OCCASIONS_LIST = [
   'Traditional & Ethnic',
   'Casual',
   'Formals',
-  'Party',
-  'Resort & Vacation',
-  'Daily Elegance'
+  'Party'
 ] as const;
 
 export const MATERIALS_LIST = [
